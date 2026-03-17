@@ -1,6 +1,7 @@
 from fastapi import FastAPI, File, UploadFile, Form, Request, HTTPException
 from fastapi.templating import Jinja2Templates
 from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 import base64
 import requests
 import io
@@ -19,13 +20,14 @@ load_dotenv()
 
 app = FastAPI()
 templates = Jinja2Templates(directory="templates")
+app.mount("/static", StaticFiles(directory="static"), name="static")
 
 # API Config
 GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions"
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 
 if not GROQ_API_KEY:
-    raise ValueError("GROQ_API_KEY is not set in the .env file")
+    logger.warning("GROQ_API_KEY is not set. /upload_and_query will fail until configured.")
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -36,6 +38,12 @@ async def read_root(request: Request):
 @app.post("/upload_and_query")
 async def upload_and_query(image: UploadFile = File(...), query: str = Form(...)):
     try:
+        if not GROQ_API_KEY:
+            raise HTTPException(
+                status_code=500,
+                detail="Server is not configured (missing GROQ_API_KEY). Add it to a .env file and restart.",
+            )
+
         image_content = await image.read()
 
         if not image_content:

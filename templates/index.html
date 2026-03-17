@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Doctor — Image Analysis</title>
+    <meta
+      name="description"
+      content="Upload a medical image and ask a question. The app sends your image and prompt to the backend for analysis."
+    />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" />
+    <link rel="stylesheet" href="/static/styles.css" />
+    <script defer src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script defer src="/static/app.js"></script>
+  </head>
+  <body>
+    <div class="app">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M12 2.5c4.2 0 7.6 3.4 7.6 7.6 0 6.3-7.6 11.4-7.6 11.4S4.4 16.4 4.4 10.1C4.4 5.9 7.8 2.5 12 2.5Z"
+                stroke="currentColor"
+                stroke-width="1.6"
+              />
+              <path
+                d="M12 6.8v6.6M8.7 10.1h6.6"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+              />
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">AI Doctor</div>
+            <div class="brand-subtitle">Medical image Q&A (demo)</div>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button id="theme-toggle" class="btn btn-ghost" type="button" aria-pressed="false">
+            <span class="btn-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <path
+                  d="M12 18a6 6 0 1 0 0-12 6 6 0 0 0 0 12Z"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                />
+                <path
+                  d="M12 2.5v2.2M12 19.3v2.2M3 12h2.2M18.8 12H21M4.7 4.7l1.6 1.6M17.7 17.7l1.6 1.6M19.3 4.7l-1.6 1.6M6.3 17.7l-1.6 1.6"
+                  stroke="currentColor"
+                  stroke-width="1.6"
+                  stroke-linecap="round"
+                />
+              </svg>
+            </span>
+            <span class="btn-label">Theme</span>
+          </button>
+          <a class="btn btn-primary" href="#analyze">
+            <span class="btn-label">Analyze</span>
+          </a>
+        </div>
+      </header>
+
+      <main class="content" id="analyze">
+        <section class="hero">
+          <div class="hero-copy">
+            <h1>Upload an image. Ask a question. Get a structured answer.</h1>
+            <p class="muted">
+              This UI is optimized for desktop and mobile. Your image and prompt are sent to the server for processing.
+              Don’t upload anything sensitive.
+            </p>
+            <div class="pill-row" role="list" aria-label="Suggestions">
+              <button class="pill" type="button" data-suggestion="What abnormalities do you see?">Abnormalities</button>
+              <button class="pill" type="button" data-suggestion="Summarize the key findings in bullet points.">
+                Bullet summary
+              </button>
+              <button class="pill" type="button" data-suggestion="What follow-up tests would you suggest?">
+                Follow-up tests
+              </button>
+            </div>
+          </div>
+          <div class="hero-card">
+            <div class="hero-metric">
+              <div class="metric-value" id="status-chip">Ready</div>
+              <div class="metric-label">System status</div>
+            </div>
+            <div class="hero-metric">
+              <div class="metric-value" id="file-chip">No image</div>
+              <div class="metric-label">Selected file</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="grid">
+          <section class="card">
+            <header class="card-header">
+              <h2>Image</h2>
+              <div class="card-actions">
+                <button id="clear-image" class="btn btn-ghost" type="button" disabled>Clear</button>
+                <button id="pick-image" class="btn btn-secondary" type="button">Choose file</button>
+                <input id="image-upload" type="file" accept="image/*" class="sr-only" />
+              </div>
+            </header>
+
+            <div
+              id="dropzone"
+              class="dropzone"
+              role="button"
+              tabindex="0"
+              aria-label="Drop an image here or choose a file"
+            >
+              <div class="dropzone-inner">
+                <div class="dz-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <path
+                      d="M7 17a4 4 0 0 1 0-8 5 5 0 0 1 9.7-1.2A3.5 3.5 0 1 1 18.5 17H7Z"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                    <path
+                      d="M12 12v6M9.5 14.5 12 12l2.5 2.5"
+                      stroke="currentColor"
+                      stroke-width="1.6"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                    />
+                  </svg>
+                </div>
+                <div>
+                  <div class="dz-title">Drag & drop an image</div>
+                  <div class="dz-subtitle muted">PNG, JPG, WEBP — the preview stays local.</div>
+                </div>
+              </div>
+            </div>
+
+            <div id="preview" class="preview is-hidden">
+              <img id="display-image" alt="Selected image preview" />
+            </div>
+          </section>
+
+          <section class="card">
+            <header class="card-header">
+              <h2>Question</h2>
+              <div class="card-actions">
+                <button id="clear-query" class="btn btn-ghost" type="button">Clear</button>
+              </div>
+            </header>
+            <label class="sr-only" for="query-input">Your question</label>
+            <textarea
+              id="query-input"
+              class="textarea"
+              rows="6"
+              placeholder="Example: Identify notable findings and suggest next steps."
+            ></textarea>
+
+            <div class="footer-row">
+              <div class="muted" id="hint-text">Tip: be specific (location, symptoms, what you want).</div>
+              <button id="submit-query" class="btn btn-primary" type="button">
+                <span class="btn-label">Submit</span>
+                <span class="spinner is-hidden" id="submit-spinner" aria-hidden="true"></span>
+              </button>
+            </div>
+          </section>
+        </section>
+
+        <section class="results">
+          <header class="results-header">
+            <h2>Results</h2>
+            <div class="muted">Rendered as markdown (HTML is escaped for safety).</div>
+          </header>
+
+          <div id="error-container" class="alert is-hidden" role="alert">
+            <div class="alert-title">Request failed</div>
+            <div id="error-text" class="alert-body"></div>
+          </div>
+
+          <div class="results-grid">
+            <article class="card">
+              <header class="card-header">
+                <h3 class="model-title">Model A</h3>
+                <div class="muted">`meta-llama/llama-4-scout-17b-16e-instruct`</div>
+              </header>
+              <div id="response-container-llama11b" class="prose is-hidden"></div>
+              <div id="placeholder-a" class="placeholder">Submit a question to see the answer.</div>
+            </article>
+
+            <article class="card">
+              <header class="card-header">
+                <h3 class="model-title">Model B</h3>
+                <div class="muted">`meta-llama/llama-4-scout-17b-16e-instruct`</div>
+              </header>
+              <div id="response-container-llama90b" class="prose is-hidden"></div>
+              <div id="placeholder-b" class="placeholder">Submit a question to see the answer.</div>
+            </article>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <div class="muted">Built for the demo backend route <code>/upload_and_query</code>.</div>
+      </footer>
+    </div>
+  </body>
+</html>
