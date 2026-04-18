@@ -15,8 +15,8 @@ const els = {
   submitQuery: document.getElementById("submit-query"),
   submitSpinner: document.getElementById("submit-spinner"),
 
-  responseA: document.getElementById("response-container-llama11b"),
-  responseB: document.getElementById("response-container-llama90b"),
+  responseA: document.getElementById("response-container-llama_90b"),
+  responseB: document.getElementById("response-container-llama_11b"),
   placeholderA: document.getElementById("placeholder-a"),
   placeholderB: document.getElementById("placeholder-b"),
 
@@ -214,8 +214,8 @@ async function submit() {
       throw new Error(data?.detail || "An error occurred while processing your request.");
     }
 
-    renderMarkdown(els.responseA, data?.llama ?? "No response");
-    renderMarkdown(els.responseB, data?.llava ?? "No response");
+    renderMarkdown(els.responseA, data?.llama_90b ?? "No response");
+    renderMarkdown(els.responseB, data?.llama_11b ?? "No response");
     setResponsesVisible(true);
   } catch (err) {
     showError(err?.message || String(err));

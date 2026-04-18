@@ -96,12 +96,12 @@ async def upload_and_query(image: UploadFile = File(...), query: str = Form(...)
             )
 
         # Use VALID models
-        llama_res = call_model("meta-llama/llama-4-scout-17b-16e-instruct")
-        llava_res = call_model("meta-llama/llama-4-scout-17b-16e-instruct")
+        llama_res = call_model("meta-llama/llama-3.2-90b-vision-preview")
+        llava_res = call_model("meta-llama/llama-3.2-11b-vision-preview")
 
         responses = {}
 
-        for name, res in [("llama", llama_res), ("llava", llava_res)]:
+        for name, res in [("llama_90b", llama_res), ("llama_11b", llava_res)]:
             if res.status_code == 200:
                 result = res.json()
                 answer = result.get("choices", [{}])[0].get("message", {}).get("content", "No response")
